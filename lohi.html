@@ -1,0 +1,2379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>lohi.verse </title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=Lora:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <style>
+/* ==============================================
+   style.css — lohi.verse 
+   All visual styles for the site
+   ============================================= */
+
+
+/* ==============================================
+   1. CSS CUSTOM PROPERTIES (Design Tokens)
+   ============================================= */
+:root {
+  /* Colour palette */
+  --bg:        #f5f3ee;
+  --surface:   #ffffff;
+  --surface2:  #faf9f6;
+  --border:    #e8e4dc;
+  --accent:    #2d6a4f;
+  --accent2:   #52b788;
+  --accent3:   #b7e4c7;
+  --ink:       #1a1a1a;
+  --ink2:      #4a4a4a;
+  --ink3:      #8a8a8a;
+  --gold:      #d4a017;
+  --gold-lt:   #fdf3d0;
+  --blue:      #2563eb;
+  --blue-lt:   #dbeafe;
+  --purple:    #7c3aed;
+  --purple-lt: #ede9fe;
+  --rose:      #e11d48;
+  --rose-lt:   #ffe4e6;
+
+  /* Spacing & shape */
+  --radius:    14px;
+  --radius-sm: 8px;
+
+  /* Shadows */
+  --shadow:    0 2px 12px rgba(0,0,0,0.07), 0 1px 3px rgba(0,0,0,0.05);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.10), 0 2px 8px rgba(0,0,0,0.06);
+
+  /* Typography */
+  --font-head: 'Sora', sans-serif;
+  --font-body: 'Lora', serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  /* Animation */
+  --transition: 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+
+/* ==============================================
+   2. RESET & BASE
+   ============================================= */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+a    { text-decoration: none; color: inherit; }
+button { cursor: pointer; border: none; background: none; font-family: inherit; }
+ul   { list-style: none; }
+
+
+/* ==============================================
+   3. PAGE SYSTEM
+   Only one .page is visible at a time.
+   JS toggles the .active class.
+   ============================================= */
+.page { display: none; animation: fadeIn 0.3s ease; }
+.page.active { display: block; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0);   }
+}
+
+
+/* ==============================================
+   4. GLOBAL HEADER
+   ============================================= */
+.site-header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  backdrop-filter: blur(8px);
+}
+.header-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+/* Logo */
+.logo {
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: 1.25rem;
+  color: var(--accent);
+  letter-spacing: -0.02em;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.logo-dot { color: var(--gold); }
+
+/* Search bar */
+.search-wrap {
+  flex: 1;
+  max-width: 340px;
+  position: relative;
+}
+.search-input {
+  width: 100%;
+  padding: 9px 16px 9px 38px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface2);
+  font-family: var(--font-head);
+  font-size: 0.85rem;
+  color: var(--ink);
+  transition: var(--transition);
+  outline: none;
+}
+.search-input:focus {
+  border-color: var(--accent2);
+  box-shadow: 0 0 0 3px rgba(82,183,136,0.15);
+}
+.search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ink3);
+  pointer-events: none;
+  font-size: 0.9rem;
+}
+
+/* Search dropdown */
+.search-results-dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0; right: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  z-index: 200;
+  display: none;
+}
+.search-results-dropdown.open { display: block; }
+.search-result-item {
+  padding: 10px 16px;
+  font-family: var(--font-head);
+  font-size: 0.83rem;
+  cursor: pointer;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: background var(--transition);
+}
+.search-result-item:last-child { border-bottom: none; }
+.search-result-item:hover { background: var(--surface2); }
+.search-result-tag {
+  font-size: 0.72rem;
+  background: var(--accent3);
+  color: var(--accent);
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-weight: 600;
+  white-space: nowrap;
+  margin-left: auto;
+}
+
+
+/* ==============================================
+   5. BREADCRUMB BAR
+   ============================================= */
+.breadcrumb-bar {
+  background: var(--surface2);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 24px;
+}
+.breadcrumb-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-head);
+  font-size: 0.8rem;
+  color: var(--ink3);
+  flex-wrap: wrap;
+}
+.bc-sep     { color: var(--ink3); }
+.bc-link    { color: var(--accent); cursor: pointer; transition: color var(--transition); }
+.bc-link:hover { color: var(--accent2); }
+.bc-current { color: var(--ink2); font-weight: 500; }
+
+
+/* ==============================================
+   6. MAIN CONTENT CONTAINER
+   ============================================= */
+.main {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 40px 24px 80px;
+}
+
+
+/* ==============================================
+   7. HOME — HERO SECTION
+   ============================================= */
+.hero {
+  text-align: center;
+  padding: 60px 24px 48px;
+}
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--gold-lt);
+  border: 1px solid var(--gold);
+  color: #8a6200;
+  font-family: var(--font-head);
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 5px 14px;
+  border-radius: 999px;
+  margin-bottom: 20px;
+  letter-spacing: 0.04em;
+}
+.hero h1 {
+  font-family: var(--font-head);
+  font-size: clamp(2.2rem, 5vw, 3.4rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  line-height: 1.1;
+  margin-bottom: 14px;
+}
+.hero h1 span { color: var(--accent); }
+.hero-sub {
+  font-family: var(--font-body);
+  font-size: 1.05rem;
+  color: var(--ink2);
+  max-width: 520px;
+  margin: 0 auto 36px;
+  font-style: italic;
+}
+.hero-stats {
+  display: flex;
+  justify-content: center;
+  gap: 32px;
+  flex-wrap: wrap;
+}
+.stat { font-family: var(--font-head); text-align: center; }
+.stat-num   { font-size: 1.6rem; font-weight: 700; color: var(--accent); }
+.stat-label { font-size: 0.78rem; color: var(--ink3); margin-top: 2px; }
+
+
+/* ==============================================
+   8. SECTION TITLE (divider heading)
+   ============================================= */
+.section-title {
+  font-family: var(--font-head);
+  font-size: 1.0rem;
+  font-weight: 600;
+  color: var(--ink2);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 20px;
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.section-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+
+/* ==============================================
+   9. SEMESTER GRID (Home page cards)
+   ============================================= */
+.semester-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 18px;
+}
+.sem-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px 24px;
+  cursor: pointer;
+  transition: transform var(--transition),
+              box-shadow var(--transition),
+              border-color var(--transition);
+  position: relative;
+  overflow: hidden;
+}
+/* Animated top accent bar */
+.sem-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--transition);
+}
+.sem-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-lg);
+  border-color: var(--accent2);
+}
+.sem-card:hover::before { transform: scaleX(1); }
+
+.sem-icon  { font-size: 2rem; margin-bottom: 14px; display: block; }
+.sem-num   { font-family: var(--font-mono); font-size: 0.72rem; color: var(--ink3); font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 8px; }
+.sem-title { font-family: var(--font-head); font-size: 1.1rem; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
+.sem-meta  { font-family: var(--font-head); font-size: 0.78rem; color: var(--ink3); }
+
+
+/* ==============================================
+   10. BACK BUTTON
+   ============================================= */
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-head);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--accent);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 999px;
+  padding: 8px 18px;
+  margin-bottom: 28px;
+  transition: var(--transition);
+}
+.back-btn:hover { background: var(--accent); color: white; border-color: var(--accent); }
+
+
+/* ==============================================
+   11. PAGE HEADING
+   ============================================= */
+.page-heading { margin-bottom: 36px; }
+.page-heading h2 {
+  font-family: var(--font-head);
+  font-size: clamp(1.5rem, 3vw, 2.2rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+.page-heading p { font-size: 0.95rem; color: var(--ink2); }
+
+
+/* ==============================================
+   12. SUBJECT GRID (Semester page)
+   ============================================= */
+.subject-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 16px;
+}
+.subject-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 22px 20px;
+  cursor: pointer;
+  transition: transform var(--transition),
+              box-shadow var(--transition),
+              border-color var(--transition);
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+.subject-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+  border-color: var(--accent2);
+}
+.sub-icon-wrap {
+  width: 44px; height: 44px;
+  border-radius: 10px;
+  background: var(--accent3);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.3rem;
+  flex-shrink: 0;
+}
+.sub-info  { flex: 1; }
+.sub-name  { font-family: var(--font-head); font-size: 0.95rem; font-weight: 600; color: var(--ink); margin-bottom: 4px; }
+.sub-code  { font-family: var(--font-mono); font-size: 0.72rem; color: var(--ink3); }
+.sub-arrow {
+  color: var(--ink3);
+  font-size: 1.1rem;
+  align-self: center;
+  transition: transform var(--transition);
+}
+.subject-card:hover .sub-arrow { transform: translateX(4px); color: var(--accent); }
+
+
+/* ==============================================
+   13. SUBJECT PAGE — Header card
+   ============================================= */
+.subject-header {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px;
+  margin-bottom: 28px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.subject-icon-lg {
+  width: 60px; height: 60px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.8rem;
+  flex-shrink: 0;
+}
+.subject-title-block h2 {
+  font-family: var(--font-head);
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+.subject-desc { font-size: 0.9rem; color: var(--ink2); }
+
+
+/* ==============================================
+   14. SYLLABUS BOX
+   ============================================= */
+.syllabus-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin-bottom: 28px;
+}
+.syllabus-head {
+  background: var(--accent);
+  color: white;
+  padding: 12px 20px;
+  font-family: var(--font-head);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.syllabus-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.88rem;
+}
+.syllabus-row:last-child { border-bottom: none; }
+.syl-unit-label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--accent);
+  background: var(--accent3);
+  padding: 3px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.syl-topics { color: var(--ink2); flex: 1; }
+
+
+/* ==============================================
+   15. TAB BAR (Units | Handwritten | PYQ)
+   ============================================= */
+.tab-bar {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 24px;
+  border-bottom: 2px solid var(--border);
+  flex-wrap: wrap;
+}
+.tab-btn {
+  font-family: var(--font-head);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ink3);
+  padding: 10px 20px;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  border: 1px solid transparent;
+  border-bottom: none;
+  background: transparent;
+  transition: var(--transition);
+  position: relative;
+  bottom: -2px;
+  cursor: pointer;
+}
+.tab-btn:hover { color: var(--accent); background: var(--surface2); }
+.tab-btn.active {
+  color: var(--accent);
+  background: var(--surface);
+  border-color: var(--border);
+  border-bottom-color: var(--surface);
+}
+
+/* Tab panels — only active panel shown */
+.tab-panel { display: none; animation: fadeIn 0.25s ease; }
+.tab-panel.active { display: block; }
+
+
+/* ==============================================
+   16. ACCORDION (Unit Notes tab)
+   ============================================= */
+.accordion { display: flex; flex-direction: column; gap: 10px; }
+.acc-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: box-shadow var(--transition);
+}
+.acc-item.open {
+  box-shadow: var(--shadow-lg);
+  border-color: var(--accent2);
+}
+.acc-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 22px;
+  cursor: pointer;
+  gap: 12px;
+  user-select: none;
+}
+.acc-title-wrap { display: flex; align-items: center; gap: 12px; }
+.acc-unit-badge {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--accent);
+  background: var(--accent3);
+  padding: 3px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.acc-title {
+  font-family: var(--font-head);
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.acc-chevron {
+  color: var(--ink3);
+  font-size: 1rem;
+  transition: transform var(--transition);
+  flex-shrink: 0;
+}
+.acc-item.open .acc-chevron { transform: rotate(180deg); color: var(--accent); }
+
+/* Smooth expand / collapse */
+.acc-body {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.acc-body-inner { padding: 0 22px 22px; }
+
+
+/* ==============================================
+   17. UNIT CONTENT SECTIONS
+   (inside each accordion panel)
+   ============================================= */
+.unit-section { margin-bottom: 26px; }
+.unit-section-title {
+  font-family: var(--font-head);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--accent3);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Bullet notes */
+.note-list { display: flex; flex-direction: column; gap: 8px; }
+.note-item  { display: flex; gap: 10px; font-size: 0.88rem; color: var(--ink2); line-height: 1.55; }
+.note-bullet {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--accent2);
+  flex-shrink: 0;
+  margin-top: 8px;
+}
+
+/* Question lists */
+.q-list { display: flex; flex-direction: column; gap: 8px; }
+.q-item {
+  background: var(--surface2);
+  border-left: 3px solid var(--accent3);
+  padding: 10px 14px;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  font-size: 0.87rem;
+  color: var(--ink2);
+  transition: border-color var(--transition);
+}
+.q-item:hover { border-left-color: var(--accent); }
+.q-item-hard {
+  background: #fff8e1;
+  border-left-color: var(--gold);
+}
+.q-item-hard:hover { border-left-color: #a07000; }
+
+/* Random Question Generator box */
+.rqg-box {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border-radius: var(--radius);
+  padding: 20px;
+  color: white;
+}
+.rqg-label    { font-family: var(--font-head); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.8; margin-bottom: 10px; }
+.rqg-question { font-size: 0.92rem; line-height: 1.55; margin-bottom: 16px; min-height: 40px; font-style: italic; }
+.rqg-btn {
+  background: white;
+  color: var(--accent);
+  font-family: var(--font-head);
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 9px 20px;
+  border-radius: 999px;
+  transition: var(--transition);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.rqg-btn:hover { background: var(--gold-lt); color: #6a3500; transform: scale(1.03); }
+
+
+/* ==============================================
+   18. HANDWRITTEN NOTES TAB
+   ============================================= */
+.hw-intro {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  background: var(--purple-lt);
+  border: 1px solid #c4b5fd;
+  border-radius: var(--radius);
+  padding: 18px 22px;
+  margin-bottom: 24px;
+}
+.hw-intro-icon { font-size: 1.8rem; flex-shrink: 0; }
+.hw-intro strong {
+  font-family: var(--font-head);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--purple);
+  display: block;
+  margin-bottom: 4px;
+}
+.hw-intro p { font-size: 0.85rem; color: var(--ink2); }
+
+/* Note cards grid */
+.hw-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+.hw-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: transform var(--transition), box-shadow var(--transition);
+}
+.hw-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+
+/* Faux notebook paper thumbnail */
+.hw-thumb {
+  height: 120px;
+  background: linear-gradient(180deg, #fffdf7 0%, #fef9e7 100%);
+  border-bottom: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+/* Ruled lines on the thumbnail */
+.hw-thumb::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    transparent,
+    transparent 23px,
+    #d4e8f0 24px
+  );
+  opacity: 0.5;
+}
+/* Red margin line */
+.hw-thumb::after {
+  content: '';
+  position: absolute;
+  top: 0; bottom: 0;
+  left: 32px;
+  width: 1px;
+  background: #f8a4b0;
+}
+.hw-thumb-icon {
+  font-size: 2.4rem;
+  position: relative;
+  z-index: 1;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
+}
+.hw-thumb-unit {
+  position: absolute;
+  top: 8px; right: 10px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--purple);
+  background: var(--purple-lt);
+  padding: 2px 8px;
+  border-radius: 999px;
+  z-index: 1;
+}
+
+.hw-card-body { padding: 14px 16px; }
+.hw-card-title {
+  font-family: var(--font-head);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+.hw-card-meta {
+  font-family: var(--font-head);
+  font-size: 0.75rem;
+  color: var(--ink3);
+  margin-bottom: 12px;
+}
+.hw-card-actions { display: flex; gap: 8px; }
+.hw-btn {
+  flex: 1;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-head);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-align: center;
+  transition: var(--transition);
+  cursor: pointer;
+  border: none;
+}
+.hw-btn-view {
+  background: var(--purple-lt);
+  color: var(--purple);
+}
+.hw-btn-view:hover { background: var(--purple); color: white; }
+.hw-btn-dl {
+  background: var(--surface2);
+  color: var(--ink2);
+  border: 1px solid var(--border);
+}
+.hw-btn-dl:hover { background: var(--accent3); color: var(--accent); border-color: var(--accent2); }
+
+
+/* ==============================================
+   19. PREVIOUS YEAR PAPERS TAB
+   ============================================= */
+.pyq-intro {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  background: var(--blue-lt);
+  border: 1px solid #93c5fd;
+  border-radius: var(--radius);
+  padding: 18px 22px;
+  margin-bottom: 20px;
+}
+.pyq-intro-icon { font-size: 1.8rem; flex-shrink: 0; }
+.pyq-intro strong {
+  font-family: var(--font-head);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--blue);
+  display: block;
+  margin-bottom: 4px;
+}
+.pyq-intro p { font-size: 0.85rem; color: var(--ink2); }
+
+/* Year filter chips */
+.pyq-filters {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.pyq-chip {
+  font-family: var(--font-head);
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 6px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink2);
+  cursor: pointer;
+  transition: var(--transition);
+}
+.pyq-chip:hover   { border-color: var(--blue); color: var(--blue); }
+.pyq-chip.active  { background: var(--blue); color: white; border-color: var(--blue); }
+
+/* Paper cards grid */
+.pyq-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+.pyq-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+}
+.pyq-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); border-color: #93c5fd; }
+
+.pyq-card-top { display: flex; align-items: flex-start; gap: 14px; }
+.pyq-year-badge {
+  background: var(--blue);
+  color: white;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.pyq-card-info { flex: 1; }
+.pyq-card-title {
+  font-family: var(--font-head);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+.pyq-card-meta {
+  font-family: var(--font-head);
+  font-size: 0.75rem;
+  color: var(--ink3);
+}
+.pyq-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+.pyq-tag {
+  font-family: var(--font-head);
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--blue-lt);
+  color: var(--blue);
+}
+.pyq-tag.solved { background: var(--accent3); color: var(--accent); }
+.pyq-tag.hard   { background: var(--rose-lt); color: var(--rose); }
+
+.pyq-card-actions { display: flex; gap: 8px; margin-top: 4px; }
+.pyq-btn {
+  flex: 1;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-head);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-align: center;
+  transition: var(--transition);
+  cursor: pointer;
+  border: none;
+}
+.pyq-btn-view { background: var(--blue-lt); color: var(--blue); }
+.pyq-btn-view:hover { background: var(--blue); color: white; }
+.pyq-btn-dl { background: var(--surface2); color: var(--ink2); border: 1px solid var(--border); }
+.pyq-btn-dl:hover { background: var(--accent3); color: var(--accent); border-color: var(--accent2); }
+
+/* Hidden card (used by year filter) */
+.pyq-card.hidden { display: none; }
+
+
+/* ==============================================
+   20. FOOTER
+   ============================================= */
+.site-footer {
+  border-top: 1px solid var(--border);
+  padding: 24px;
+  text-align: center;
+  font-family: var(--font-head);
+  font-size: 0.78rem;
+  color: var(--ink3);
+}
+.site-footer span { color: var(--accent); }
+
+
+/* ==============================================
+   21. RESPONSIVE STYLES
+   ============================================= */
+@media (max-width: 640px) {
+  .header-inner {
+    flex-wrap: wrap;
+    height: auto;
+    padding: 12px 0;
+    gap: 8px;
+  }
+  .search-wrap {
+    max-width: 100%;
+    order: 3;
+    flex: 0 0 100%;
+  }
+  .hero       { padding: 36px 0 28px; }
+  .hero-stats { gap: 20px; }
+  .semester-grid { grid-template-columns: 1fr 1fr; }
+  .subject-header { flex-direction: column; }
+  .tab-btn { font-size: 0.78rem; padding: 8px 12px; }
+  .hw-grid,
+  .pyq-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 400px) {
+  .semester-grid { grid-template-columns: 1fr; }
+}
+  </style>
+</head>
+<body>
+<!-- =============================================
+     GLOBAL SITE HEADER
+============================================= -->
+<header class="site-header">
+  <div class="header-inner">
+
+    <!-- Logo / Home link -->
+    <div class="logo" onclick="goHome()">
+      lohi<span class="logo-dot">.</span>verse
+    </div>
+
+    <!-- Search bar -->
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input class="search-input" type="text" id="globalSearch"
+             placeholder="Search subjects, topics…" autocomplete="off" />
+      <div class="search-results-dropdown" id="searchDropdown"></div>
+    </div>
+
+  </div>
+</header>
+
+<!-- =============================================
+     BREADCRUMB BAR (hidden on homepage)
+============================================= -->
+<div class="breadcrumb-bar" id="breadcrumbBar" style="display:none">
+  <div class="breadcrumb-inner" id="breadcrumbInner"></div>
+</div>
+
+
+<!-- =============================================
+     PAGE 1 — HOME
+     Shows 8 semester cards
+============================================= -->
+<div class="page active" id="page-home">
+  <div class="main">
+
+    <!-- Hero section -->
+    <div class="hero">
+      <div class="hero-badge">✦ Computer Science</div>
+      <h1>All your <span>semester</span><br>resources, one place.</h1>
+      <p class="hero-sub">
+       Your complete computer science study space.
+Simple, organised, and made for better learning.
+      </p>
+      <div class="hero-stats">
+        <div class="stat">
+          <div class="stat-num">6</div>
+          <div class="stat-label">Semesters</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">20+</div>
+          <div class="stat-label">Subjects</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">200+</div>
+          <div class="stat-label">Questions</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Semester card grid — rendered by JS -->
+    <div class="section-title">Choose Your Semester</div>
+    <div class="semester-grid" id="semesterGrid"></div>
+
+  </div>
+</div>
+
+
+<!-- =============================================
+     PAGE 2 — SEMESTER
+     Shows all subjects in a semester
+============================================= -->
+<div class="page" id="page-semester">
+  <div class="main">
+    <button class="back-btn" onclick="goHome()">← Back to Home</button>
+    <div class="page-heading">
+      <h2 id="sem-page-title"></h2>
+      <p  id="sem-page-sub"></p>
+    </div>
+    <div class="section-title">Subjects</div>
+    <!-- Subject cards rendered by JS -->
+    <div class="subject-grid" id="subjectGrid"></div>
+  </div>
+</div>
+
+
+<!-- =============================================
+     PAGE 3 — SUBJECT
+     Syllabus + tab navigation + content panels
+============================================= -->
+<div class="page" id="page-subject">
+  <div class="main">
+
+    <!-- Back button (target set dynamically by JS) -->
+    <button class="back-btn" id="subjectBackBtn">← Back to Semester</button>
+
+    <!-- Subject header card -->
+    <div class="subject-header">
+      <div class="subject-icon-lg" id="subjectIconLg"></div>
+      <div class="subject-title-block">
+        <h2 id="subjectPageTitle"></h2>
+        <p class="subject-desc" id="subjectPageDesc"></p>
+      </div>
+    </div>
+
+    <!-- Unit-wise syllabus table -->
+    <div class="section-title">📋 Syllabus Overview</div>
+    <div class="syllabus-box">
+      <div class="syllabus-head">Unit-wise Syllabus</div>
+      <div id="syllabusContent"></div>
+    </div>
+
+    <!-- ── TAB BAR ─────────────────────────────── -->
+    <div class="tab-bar" id="tabBar">
+      <button class="tab-btn active" data-tab="units"    onclick="switchTab('units')">
+        📖 Unit Notes
+      </button>
+      <button class="tab-btn"        data-tab="handwritten" onclick="switchTab('handwritten')">
+        ✍️ Handwritten Notes
+      </button>
+      <button class="tab-btn"        data-tab="pyq"      onclick="switchTab('pyq')">
+        📄 Previous Year Papers
+      </button>
+    </div>
+
+    <!-- ── TAB PANEL: Unit Notes (accordion) ──── -->
+    <div class="tab-panel active" id="tab-units">
+      <div class="accordion" id="unitsAccordion"></div>
+    </div>
+
+    <!-- ── TAB PANEL: Handwritten Notes ─────────  -->
+    <div class="tab-panel" id="tab-handwritten">
+      <div class="hw-intro">
+        <span class="hw-intro-icon">✍️</span>
+        <div>
+          <strong>Handwritten Notes</strong>
+          <p>Unit-wise handwritten PDF notes for quick revision. Download or view directly.</p>
+        </div>
+      </div>
+      <!-- Note cards rendered by JS -->
+      <div class="hw-grid" id="hwGrid"></div>
+    </div>
+
+    <!-- ── TAB PANEL: Previous Year Papers ──────  -->
+    <div class="tab-panel" id="tab-pyq">
+      <div class="pyq-intro">
+        <span class="pyq-intro-icon">📄</span>
+        <div>
+          <strong>Previous Year Question Papers</strong>
+          <p>Past university exam papers sorted by year. Practice with real exam questions.</p>
+        </div>
+      </div>
+      <!-- Year filter chips rendered by JS -->
+      <div class="pyq-filters" id="pyqFilters"></div>
+      <!-- Paper cards rendered by JS -->
+      <div class="pyq-grid" id="pyqGrid"></div>
+    </div>
+
+  </div><!-- /.main -->
+</div><!-- /#page-subject -->
+
+
+<!-- =============================================
+     FOOTER
+============================================= -->
+<footer class="site-footer">
+  Made with ♥ for students · <span>lohi.verse</span> · Crafting Future Coders
+</footer>
+
+
+<!-- External JS file — must be last so DOM is ready -->
+
+<script>
+/* ==============================================
+   script.js — lohi.verse Crafting Future Coders
+   All JavaScript logic for the site
+   ============================================= */
+
+
+/* ==============================================
+   1. APP STATE
+   Tracks which semester / subject is open
+   ============================================= */
+const state = {
+  currentSem:     null,   // semester id (1–8)
+  currentSubject: null,   // subject id string e.g. "c-prog"
+  currentPyqYear: 'all',  // active year filter on PYQ tab
+};
+
+
+/* ==============================================
+   2. MAIN DATA — Semesters & Subjects
+   ============================================= */
+const DATA = {
+  semesters: [
+    { id: 1, icon: "🌱", label: "1st Semester", tagline: "Foundation of Computer Programming & AI" },
+    { id: 2, icon: "⚙️", label: "2nd Semester", tagline: "Data Structures & Logic Design" },
+    { id: 3, icon: "🔢", label: "3rd Semester", tagline: "Object-Oriented Programming & Database Systems" },
+    { id: 4, icon: "🌐", label: "4th Semester", tagline: "Networks & Operating Systems & Python Programming " },
+    { id: 5, icon: "🧠", label: "5th Semester", tagline: "Software Engineering & Web Applications" },
+    { id: 6, icon: "💡", label: "6th Semester", tagline: "Mobile Application & Full Stack" },
+    // { id: 7, icon: "🚀", label: "7th Semester", tagline: "Advanced Systems" },
+    // { id: 8, icon: "🎓", label: "8th Semester", tagline: "Specialization & Project" },
+  ],
+
+  subjects: {
+    1: [
+      { id: "c-prog",    name: "Problem Solving Using C",  code: "CS101", icon: "💻", color: "#b7e4c7",
+        desc: "Introduction to structured programming using C. Covers fundamentals, control flow, functions, arrays, pointers, and file handling." },
+      { id: "comp-fund", name: "Computer Fundamentals & Office Automation",  code: "CS102", icon: "🖥️", color: "#d0e8ff",
+        desc: "Number System, Evolution, Block Diagram, Generations, Network Fundamentals, Word Processing, Presentation, Spreadsheet Management,Data Analysis & Visualization" },
+      { id: "AI",     name: "Introduction to Artificial Intelligence",          code: "CS103", icon: "🤖", color: "#fde8d0",
+        desc: "Applications of AI, Bias & Fairness in AI Systems, AI in Research, Generative AI, Prompt" },
+    //   { id: "english",   name: "English Communication",  code: "EN101", icon: "📝", color: "#ffe8f5",
+    //     desc: "Technical writing, comprehension, presentation skills, and professional communication." },
+    ],
+    2: [
+      { id: "ds",      name: "Data Structures Using C", code: "CS201", icon: "🗂️", color: "#b7e4c7",
+        desc: "Arrays, linked lists, stacks, queues, trees, graphs, and sorting/searching algorithms." },
+      { id: "oop",     name: "Applications of Artificial Intelligence",  code: "CS202", icon: "🧩 ", color: "#d0e8ff",
+        desc: "Infrastructure & Platforms, Foundation of data, AI data pipelines, AI in Commerce, BO, No-code Development, network, Cybersecurity,Forensics." },
+      // { id: "math2",   name: "Mathematics II",               code: "MA201", icon: "∑",  color: "#fde8d0",
+      //   desc: "Linear algebra, matrices, determinants, Eigen values, and discrete mathematics." },
+      { id: "digital", name: "Digital Logic Design", code: "EC201", icon: "⚡", color: "#ffe8f5",
+        desc: " Number System, Logic gates, Boolean Algebra,  combinational circuits, Sequential circuits ." },
+    ],
+    3: [
+      { id: "algo", name: "OOPS through Java", code: "CS301", icon: "🔍", color: "#b7e4c7",
+        desc: "Oops Concepts, Arrays, Interfaces, packages, Exception Handling, Multithreading, GUI programming with Swing." },
+      { id: "os",   name: "Database Managment System",              code: "CS302", icon: "🗄️", color: "#d0e8ff",
+        desc: "Overview of DBMS, Entity Relationship - Model, Relational Model, Structured Query Language, PL/SQL." },
+      { id: "dbms", name: "Computer Organisation",            code: "CS303", icon: " 🔧", color: "#fde8d0",
+        desc: "Register Transfer Language, Micro Operations, CPU & microprogramming control, Memory organisation, I/O Organisation, Computer Arthematic." },
+      // { id: "coa",  name: "Computer Organisation",          code: "CS304", icon: "🤖 ", color: "#ffe8f5",
+      //   desc: "CPU design, instruction sets, pipelining, memory hierarchy, and I/O organisation." },
+    ],
+    4: [
+      { id: "DBMS",     name: "Computer Networks",       code: "CS401", icon: "🌐", color: "#b7e4c7",
+        desc: "Introduction to computer networks, Datalink Layer, Network Layer, Transport Layer, Application Layer." },
+      { id: "se",     name: "operating Systems",    code: "CS402", icon: "🐧", color: "#d0e8ff",
+        desc: "Opearting Systems concepts, process management, memory management, file systems, and I/O management." },
+      { id: "python", name: "Python Programming",      code: "CS403", icon: "🐍", color: "#fde8d0",
+        desc: "Basics of Python, Strings & Collections, Functions & modules, Exceptional hamdling, File Handling, Database Connectivity." },
+      { id: "maths3", name: "Data Science Using python", code: "CS404", icon: "🚀", color: "#ffe8f5",
+        desc: "Introduction to data science, Python programming, Strings, Lists, Tuples, Sets, Dictionaries, functions, modules,  pandas, NumPy, and Matplotlib." },
+    ],
+    5: [
+      { id: "toc",  name: "Software Engineering",   code: "CS501", icon: " 🛠️", color: "#b7e4c7",
+        desc: "S/W Engineering foundation, Requirement Analysis & Specification, S/W design principles, Software Testing, Software Maintenance." },
+      { id: "cc",   name: "Web Interface Design Technologies",   code: "CS502", icon: "🎨", color: "#d0e8ff",
+        desc: "HTML, CSS, Javascript, Client-side scripting, Content Management System (CMS), WordPress." },
+      { id: "ai",   name: "Web Application development using PHP & mySQL", code: "CS503", icon: "🐋", color: "#fde8d0",
+        desc: "Basics of PHP, Working with arrays, strings, objects, date & time, forms, cookies & user sessions, Interacting with mySQL using PHP." },
+      // { id: "cryp", name: "Cryptography & Security", code: "CS504", icon: "🔐", color: "#ffe8f5",
+      //   desc: "Symmetric/asymmetric encryption, hash functions, digital signatures, SSL/TLS, and network security." },
+    ],
+    6: [
+      { id: "ml",     name: "Mobile Application development",         code: "CS601", icon: "📱", color: "#b7e4c7",
+        desc: "Introduction to Flutter & Dart, Flutter widgets & UI designs, Navigation & state management, working with data & APIs, Advanced features & deployment." },
+      { id: "wd",     name: "MERN Stack",          code: "CS602", icon: "🌍", color: "#d0e8ff",
+        desc: "Introduction to MERN Stack & Node.js, React.js,  MongoDB with Mongoose,  Express.js, Fullstack Integration & deployment." },
+      // { id: "mobile", name: "Mobile App Development",   code: "CS603", icon: "📱", color: "#fde8d0",
+      //   desc: "Android/iOS fundamentals, Flutter or React Native, UI design, state management, and publishing." },
+      // { id: "cloud",  name: "Cloud Computing",          code: "CS604", icon: "☁️", color: "#ffe8f5",
+      //   desc: "Cloud models, AWS/Azure/GCP services, virtualisation, containers, Kubernetes, and serverless." },
+    ],
+    // 7: [
+    //   { id: "dl",      name: "Deep Learning",         code: "CS701", icon: "🔬", color: "#b7e4c7",
+    //     desc: "CNNs, RNNs, LSTMs, transformers, GANs, and practical implementation using TensorFlow/PyTorch." },
+    //   { id: "bigdata", name: "Big Data Analytics",    code: "CS702", icon: "📦", color: "#d0e8ff",
+    //     desc: "Hadoop, Spark, MapReduce, NoSQL databases, data pipelines, and real-time stream processing." },
+    //   { id: "iot",     name: "Internet of Things",    code: "CS703", icon: "🔌", color: "#fde8d0",
+    //     desc: "Sensor networks, embedded systems, MQTT, edge computing, IoT security, and smart systems." },
+    //   { id: "dv",      name: "Data Visualisation",    code: "CS704", icon: "📉", color: "#ffe8f5",
+    //     desc: "Visualisation principles, D3.js, Matplotlib, Tableau, storytelling with data, and dashboard design." },
+    // ],
+    // 8: [
+    //   { id: "proj",     name: "Major Project",          code: "CS801", icon: "🏗️", color: "#b7e4c7",
+    //     desc: "End-to-end capstone project covering planning, design, implementation, testing, and presentation." },
+    //   { id: "ethics",   name: "Professional Ethics",    code: "HU801", icon: "⚖️", color: "#d0e8ff",
+    //     desc: "Engineering ethics, intellectual property, cyber law, social responsibility, and career development." },
+    //   { id: "research", name: "Research Methodology",   code: "CS802", icon: "🔎", color: "#fde8d0",
+    //     desc: "Research design, literature review, data collection, analysis methods, and technical paper writing." },
+    // ],
+  },
+};
+
+
+/* ==============================================
+   3. HANDWRITTEN NOTES DATA
+   Each subject gets 5 unit-wise note cards.
+   In production you would replace the '#' href
+   with real PDF file paths or Google Drive links.
+   ============================================= */
+const HW_NOTES = {
+  /* ── Programming in C ── */
+  "c-prog": [
+    { unit: "Unit 1", title: "Intro to C & Syntax",     pages: "12 pages", date: "Jan 2024", viewUrl: "#", dlUrl: "#" },
+    { unit: "Unit 2", title: "Control Flow & Loops",    pages: "10 pages", date: "Jan 2024", viewUrl: "#", dlUrl: "#" },
+    { unit: "Unit 3", title: "Functions & Recursion",   pages: "14 pages", date: "Feb 2024", viewUrl: "#", dlUrl: "#" },
+    { unit: "Unit 4", title: "Arrays, Strings & Ptrs",  pages: "16 pages", date: "Feb 2024", viewUrl: "#", dlUrl: "#" },
+    { unit: "Unit 5", title: "File Handling & Structs",  pages: "11 pages", date: "Mar 2024", viewUrl: "#", dlUrl: "#" },
+  ],
+  /* ── Computer Fundamentals ── */
+  "comp-fund": [
+    { unit: "Unit 1", title: "Intro & Computer Types",  pages: "9 pages",  date: "Jan 2024", viewUrl: "#", dlUrl: "#" },
+    { unit: "Unit 2", title: "Number Systems & Gates",  pages: "13 pages", date: "Jan 2024", viewUrl: "#", dlUrl: "#" },
+    { unit: "Unit 3", title: "OS Fundamentals",         pages: "11 pages", date: "Feb 2024", viewUrl: "#", dlUrl: "#" },
+    { unit: "Unit 4", title: "Networking & Internet",   pages: "10 pages", date: "Feb 2024", viewUrl: "#", dlUrl: "#" },
+    { unit: "Unit 5", title: "Security & Ethics",       pages: "8 pages",  date: "Mar 2024", viewUrl: "#", dlUrl: "#" },
+  ],
+  /* ── Data Structures ── */
+  "ds": [
+    { unit: "Unit 1", title: "Arrays & Linked Lists",   pages: "15 pages", date: "Jan 2024", viewUrl: "#", dlUrl: "#" },
+    { unit: "Unit 2", title: "Stacks & Queues",         pages: "12 pages", date: "Jan 2024", viewUrl: "#", dlUrl: "#" },
+    { unit: "Unit 3", title: "Trees & BST",             pages: "17 pages", date: "Feb 2024", viewUrl: "#", dlUrl: "#" },
+    { unit: "Unit 4", title: "Graphs",                  pages: "14 pages", date: "Feb 2024", viewUrl: "#", dlUrl: "#" },
+    { unit: "Unit 5", title: "Sorting & Hashing",       pages: "13 pages", date: "Mar 2024", viewUrl: "#", dlUrl: "#" },
+  ],
+};
+
+/* Generic fallback for subjects without custom notes */
+function getHwNotes(subjectId) {
+  if (HW_NOTES[subjectId]) return HW_NOTES[subjectId];
+  // Generate generic notes for any other subject
+  return [1,2,3,4,5].map(i => ({
+    unit:    `Unit ${i}`,
+    title:   `Handwritten Notes — Unit ${i}`,
+    pages:   `${8 + i*2} pages`,
+    date:    "2024",
+    viewUrl: "#",
+    dlUrl:   "#",
+  }));
+}
+
+
+/* ==============================================
+   4. PREVIOUS YEAR PAPERS DATA
+   Add real PDF links in viewUrl / dlUrl.
+   ============================================= */
+const PYQ_PAPERS = {
+  /* ── Programming in C ── */
+  "c-prog": [
+    { year: "2024", title: "End Semester Exam 2024",    exam: "End Sem", months: "Nov 2024", tags: ["Solved"],          viewUrl: "#", dlUrl: "#" },
+    { year: "2024", title: "Mid Semester Exam 2024",    exam: "Mid Sem", months: "Apr 2024", tags: ["Solved"],          viewUrl: "#", dlUrl: "#" },
+    { year: "2023", title: "End Semester Exam 2023",    exam: "End Sem", months: "Nov 2023", tags: ["Solved", "Hard"],  viewUrl: "#", dlUrl: "#" },
+    { year: "2023", title: "Mid Semester Exam 2023",    exam: "Mid Sem", months: "Apr 2023", tags: [],                  viewUrl: "#", dlUrl: "#" },
+    { year: "2022", title: "Annual Exam 2022",          exam: "Annual",  months: "Dec 2022", tags: ["Hard"],            viewUrl: "#", dlUrl: "#" },
+    { year: "2021", title: "Annual Exam 2021",          exam: "Annual",  months: "Dec 2021", tags: [],                  viewUrl: "#", dlUrl: "#" },
+  ],
+  /* ── Data Structures ── */
+  "ds": [
+    { year: "2024", title: "End Semester Exam 2024",    exam: "End Sem", months: "Nov 2024", tags: ["Solved"],          viewUrl: "#", dlUrl: "#" },
+    { year: "2024", title: "Mid Semester Exam 2024",    exam: "Mid Sem", months: "Apr 2024", tags: [],                  viewUrl: "#", dlUrl: "#" },
+    { year: "2023", title: "End Semester Exam 2023",    exam: "End Sem", months: "Nov 2023", tags: ["Solved", "Hard"],  viewUrl: "#", dlUrl: "#" },
+    { year: "2022", title: "Annual Exam 2022",          exam: "Annual",  months: "Dec 2022", tags: ["Hard"],            viewUrl: "#", dlUrl: "#" },
+    { year: "2021", title: "Annual Exam 2021",          exam: "Annual",  months: "Dec 2021", tags: [],                  viewUrl: "#", dlUrl: "#" },
+  ],
+};
+
+/** Returns PYQ papers for a subject, falling back to a generic list */
+function getPyqPapers(subjectId) {
+  if (PYQ_PAPERS[subjectId]) return PYQ_PAPERS[subjectId];
+  // Generic papers for subjects without custom data
+  return [
+    { year: "2024", title: "End Semester Exam 2024", exam: "End Sem", months: "Nov 2024", tags: ["Solved"], viewUrl: "#", dlUrl: "#" },
+    { year: "2024", title: "Mid Semester Exam 2024", exam: "Mid Sem", months: "Apr 2024", tags: [],         viewUrl: "#", dlUrl: "#" },
+    { year: "2023", title: "End Semester Exam 2023", exam: "End Sem", months: "Nov 2023", tags: ["Hard"],   viewUrl: "#", dlUrl: "#" },
+    { year: "2023", title: "Mid Semester Exam 2023", exam: "Mid Sem", months: "Apr 2023", tags: [],         viewUrl: "#", dlUrl: "#" },
+    { year: "2022", title: "Annual Exam 2022",        exam: "Annual",  months: "Dec 2022", tags: [],         viewUrl: "#", dlUrl: "#" },
+    { year: "2021", title: "Annual Exam 2021",        exam: "Annual",  months: "Dec 2021", tags: [],         viewUrl: "#", dlUrl: "#" },
+  ];
+}
+
+
+/* ==============================================
+   5. UNIT CONTENT BANK
+   Full notes + questions for every unit.
+   ============================================= */
+const UNIT_BANK = {
+
+  /* ── Programming in C ── */
+  "c-prog": [
+    {
+      title: "Introduction to C & Basic Syntax",
+      syllabus: " History of C, structure of a C program, Flowchart & Algorithms, keywords, data types, variables, operators, and I/O functions.",
+      notes: [
+        "History of C Language - C is a middle-level, structured, procedural programming language developed by Dennis Ritchie in 1972.",
+        "Flowchart - A graphical representation of an algorithm using symbols & arrows to show program flow. ",
+        "Algorithm - A step-by-step procedure to solve a problem logically & Systematically.",
+        "Features od C - Simple, portable, structured, efficient, fast, and supports low-level as well as high-level programming.",
+        "variables - Named memory locations used to store data values during program execution.",
+        "Keywords - Reserved words in C with predefined meanings. Ex- int, float, if, return.",
+        "Datatypes in C - Define the type of data stored, such as int, float, char, double.",
+        "Operators in C - Symbols used to perform operations like arthematic, relational, logical, assignment , increment/ decrement.",
+        "Structure of C program - Includes documentation section, header files, main() function, variable declaration,executable statements.",
+        "Input Statements in C - Used to take data from the user using functions like scanf() & getchar().",
+        "Output Statements in C - Used to display results using funcions like printf(), puts(), including formatted& unformatted I/O."
+      ],
+      important: [
+        "What is the difference between float and double in C?",
+        "Explain the structure of a C program with an example.",
+        "What are keywords? List 10 keywords in C.",
+        "What is the difference between = and == operators?",
+        "Explain printf() and scanf() with format specifiers."
+      ],
+      practice: [
+        "Write a program to find the area of a circle.",
+        "Write a program to swap two numbers without a temporary variable.",
+        "Write a program to convert Celsius to Fahrenheit.",
+        "Write a program to check whether a number is even or odd."
+      ],
+      next: [
+        "Given: int x = 5; x = x++ + ++x; What is the final value of x? Why?",
+        "What happens if you assign a float value to an int variable in C? Illustrate with a code snippet.",
+        "Explain how operator precedence affects the result of: 10 + 3 * 2 - 8 / 4."
+      ],
+      random: [
+        "Write a C program to print your name 10 times using a loop.",
+        "What does the modulus operator (%) do? Give an example.",
+        "What is the use of the void keyword in C?",
+        "Write a C program to print the ASCII value of a character.",
+        "What will printf(\"%d\", 10/3) output? Why?",
+        "Explain what happens when you divide by zero in C.",
+        "How do you declare multiple variables of the same type in one line?"
+      ]
+    },
+    {
+      title: "Control Flow: Conditions & Loops",
+      syllabus: "if, if-else, switch-case; for, while, do-while loops; break, continue, goto.",
+      notes: [
+        "if-else allows conditional execution; switch-case is used for multi-branch decisions based on a variable.",
+        "The for loop is used when the number of iterations is known; while is used when condition-based.",
+        "do-while guarantees at least one execution of the loop body.",
+        "break exits the nearest enclosing loop; continue skips to the next iteration.",
+        "Nested loops: a loop inside another loop — outer runs N times, inner M times = N×M total iterations."
+      ],
+      important: [
+        "Differentiate between while loop and do-while loop with examples.",
+        "Explain the switch-case statement with a menu-driven example.",
+        "What is an infinite loop? Give an example.",
+        "Explain the use of break and continue with examples.",
+        "Write a program to find factorial of a number using a loop."
+      ],
+      practice: [
+        "Write a program to print the first 10 natural numbers.",
+        "Write a program to print the multiplication table of any number.",
+        "Write a program to check whether a year is a leap year.",
+        "Write a program using switch to simulate a simple calculator."
+      ],
+      next: [
+        "Trace the output: for(int i=1;i<=5;i++){if(i==3)continue; printf(\"%d \",i);}",
+        "How does a nested for loop work? Write code to print a star pyramid.",
+        "What is the difference between break in a loop and break in a switch?"
+      ],
+      random: [
+        "Write a program to print all even numbers from 1 to 100.",
+        "What will happen if you omit the break in a switch-case?",
+        "Write a program to print the Fibonacci series up to n terms.",
+        "What is the output of: int i=0; while(i<3){ printf(\"%d\",i); i++; }",
+        "Write a C program to find the sum of digits of a number.",
+        "What is the difference between for(;;) and while(1)?",
+        "How would you use nested loops to print a 5×5 matrix of zeros?"
+      ]
+    },
+    {
+      title: "Arrays, Strings",
+      syllabus: "1D and 2D arrays, String handling functions, Character handling functions.",
+      notes: [
+        "A function is a block of code that performs a specific task and can be called multiple times.",
+        "Functions reduce code repetition (DRY principle) and improve modularity.",
+        "Recursion: a function that calls itself. Must have a base case to terminate.",
+        "Scope: local variables are accessible within their block; global variables anywhere in the file.",
+        "Storage classes — auto (default), static (retains value), extern (shared across files), register."
+      ],
+      important: [
+        "What is recursion? Write a recursive function for factorial.",
+        "Explain call by value vs call by reference with examples.",
+        "What are the advantages of using functions?",
+        "What is the difference between local and global variables?",
+        "Explain static variables with an example."
+      ],
+      practice: [
+        "Write a recursive function to compute Fibonacci numbers.",
+        "Write a function to check if a number is prime.",
+        "Write a function to reverse a string.",
+        "Write a function to find the power of a number (x^n) recursively."
+      ],
+      next: [
+        "What is the call stack? What happens when recursion goes too deep?",
+        "Explain tail recursion and how it differs from standard recursion.",
+        "Write a recursive program to solve the Tower of Hanoi for 3 disks."
+      ],
+      random: [
+        "What is the output of: int f(int n){ return n<=1?n:f(n-1)+f(n-2); } printf(\"%d\",f(6));",
+        "Why do we use function prototypes in C?",
+        "What happens if a function has no return statement but its return type is int?",
+        "Write a function that takes two numbers and returns their GCD.",
+        "What is the difference between a function declaration and function definition?",
+        "What is a void function? When would you use it?",
+        "Can a function return multiple values in C? How would you work around this?"
+      ]
+    },
+    {
+      title: " & Pointers",
+      syllabus: ", pointers, pointer arithmetic, dynamic memory allocation.",
+      notes: [
+        "An array is a collection of elements of the same data type stored in contiguous memory.",
+        "Strings in C are character arrays terminated by a null character '\\0'.",
+        "Common string functions: strlen(), strcpy(), strcat(), strcmp() from <string.h>.",
+        "A pointer stores the memory address of a variable. Declared as: int *p;",
+        "Dynamic memory: malloc() allocates, calloc() allocates & initialises to 0, free() releases memory."
+      ],
+      important: [
+        "What is a pointer? How do you declare and initialise a pointer?",
+        "Explain pointer arithmetic with an example.",
+        "What is the difference between arrays and pointers?",
+        "What is a NULL pointer? Why is it important?",
+        "Explain malloc() and free() with an example."
+      ],
+      practice: [
+        "Write a program to find the largest element in an array.",
+        "Write a program to sort an array using Bubble Sort.",
+        "Write a program to count vowels in a string without using string library functions.",
+        "Write a program to multiply two matrices using 2D arrays."
+      ],
+      next: [
+        "What is a dangling pointer? How can it lead to undefined behaviour?",
+        "Explain the relationship between array names and pointers.",
+        "What is a pointer to a pointer (double pointer)? Give a use case."
+      ],
+      random: [
+        "What does *(arr+i) mean? Is it equivalent to arr[i]?",
+        "Write a program to reverse an array in place.",
+        "What is the difference between char str[] and char *str?",
+        "What is a segmentation fault? What typically causes it?",
+        "Write a program to concatenate two strings without using strcat().",
+        "What does calloc() do differently from malloc()?",
+        "How do you pass an array to a function in C?"
+      ]
+    },
+    {
+      title: "File Handling & Structures",
+      syllabus: "File I/O (fopen, fclose, fprintf, fscanf, fread, fwrite), structures, unions, and typedef.",
+      notes: [
+        "Files allow persistent data storage. fopen() opens a file; fclose() must be called to release it.",
+        "Modes: 'r' (read), 'w' (write, creates/overwrites), 'a' (append), 'rb'/'wb' for binary.",
+        "A structure groups related variables of different types under one name using the struct keyword.",
+        "A union shares memory across all its members — size equals the largest member.",
+        "typedef creates an alias for a data type, commonly used with structs for cleaner code."
+      ],
+      important: [
+        "What is the difference between text files and binary files in C?",
+        "Explain the use of fseek() and ftell() functions.",
+        "What is a structure? How does it differ from a union?",
+        "Explain the concept of an array of structures with an example.",
+        "What is typedef? How is it used with structures?"
+      ],
+      practice: [
+        "Write a C program to write and read student records to/from a file.",
+        "Write a program to define a structure for a Book and display its details.",
+        "Write a program to count words in a text file.",
+        "Write a program to copy contents of one file to another."
+      ],
+      next: [
+        "What happens if you open a file in write mode ('w') that already exists?",
+        "Why might you choose a union over a structure? Give a real-world example.",
+        "How can you create a linked list using structures and pointers in C?"
+      ],
+      random: [
+        "What does feof() do in C?",
+        "Write a structure to store information about an Employee.",
+        "What is the purpose of the 'a+' file mode?",
+        "How do you read a line from a file using fgets()?",
+        "What is padding in structures and why does it occur?",
+        "What is the difference between fprintf() and printf()?",
+        "Can you pass a structure to a function? How?"
+      ]
+    }
+  ],
+
+  /* ── Data Structures ── */
+  "ds": [
+    {
+      title: "Arrays & Linked Lists",
+      syllabus: "Array operations, singly/doubly/circular linked lists, insertion, deletion, traversal.",
+      notes: [
+        "Arrays store elements in contiguous memory; access is O(1) but insertion/deletion is O(n).",
+        "A linked list consists of nodes; each node has data and a pointer to the next node.",
+        "Singly linked list: each node points to the next. Doubly: each node has next and prev pointers.",
+        "Circular linked list: the last node points back to the first node.",
+        "Linked list insertion at head: O(1). Searching: O(n). Deletion by value: O(n)."
+      ],
+      important: [
+        "Compare arrays and linked lists in terms of time and space complexity.",
+        "Write an algorithm to insert a node at the beginning of a linked list.",
+        "What is a doubly linked list? What are its advantages over singly linked list?",
+        "How do you detect a loop in a linked list? (Floyd's algorithm)",
+        "Write an algorithm to reverse a singly linked list."
+      ],
+      practice: [
+        "Implement a linked list and write insert, delete, and display operations.",
+        "Write code to find the middle element of a linked list in one pass.",
+        "Given a linked list, write a function to remove duplicates.",
+        "Implement a doubly linked list with forward and backward traversal."
+      ],
+      next: [
+        "What is the time complexity of deleting the last node from a singly linked list? How to optimise?",
+        "How can you merge two sorted linked lists into one sorted list?",
+        "What is an XOR linked list? What advantage does it offer?"
+      ],
+      random: [
+        "What is the difference between a static and dynamic data structure?",
+        "What happens when you access arr[n] in an n-element array?",
+        "What change is needed to delete a node at a given position in a doubly linked list?",
+        "What is an advantage of a circular linked list over a singly linked list?",
+        "What is a sentinel node and why is it useful?",
+        "Write pseudocode to count nodes in a linked list.",
+        "What does O(1) space complexity mean in the context of linked list reversal?"
+      ]
+    },
+    {
+      title: "Stacks & Queues",
+      syllabus: "Stack operations, applications; queue, circular queue, dequeue, priority queue.",
+      notes: [
+        "Stack: LIFO (Last In First Out). Operations: push, pop, peek, isEmpty — all O(1).",
+        "Applications of stack: expression evaluation, function call stack, undo operations, backtracking.",
+        "Queue: FIFO (First In First Out). Operations: enqueue, dequeue, front, rear.",
+        "Circular queue solves the 'false full' problem of linear queues by reusing empty front spaces.",
+        "Priority queue: element with highest priority is dequeued first. Implemented using heap."
+      ],
+      important: [
+        "What is a stack? Explain its LIFO property with a real-world example.",
+        "Convert infix expression A+B*C-D to postfix using a stack.",
+        "What is a circular queue? Why is it preferred over a simple queue?",
+        "Explain a priority queue. What data structure is best for implementing it?",
+        "Write an algorithm to check balanced parentheses using a stack."
+      ],
+      practice: [
+        "Implement a stack using an array with push/pop/peek.",
+        "Implement a queue using two stacks.",
+        "Write code to evaluate a postfix expression.",
+        "Implement a circular queue and demonstrate enqueue/dequeue."
+      ],
+      next: [
+        "How can you implement a stack that also supports getMin() in O(1) time?",
+        "What is a deque (double-ended queue)? What operations does it support?",
+        "Explain how the function call stack works during recursion with an example."
+      ],
+      random: [
+        "What is the output of pushing 1,2,3 and popping twice from a stack?",
+        "Why is a queue used in BFS but a stack in DFS?",
+        "What happens in a stack overflow?",
+        "How is a queue used in CPU scheduling?",
+        "What is the difference between a queue and a deque?",
+        "Write pseudocode to reverse a string using a stack.",
+        "What does 'front' and 'rear' mean in a queue?"
+      ]
+    },
+    {
+      title: "Trees & Binary Search Trees",
+      syllabus: "Binary trees, BST operations, tree traversals (inorder, preorder, postorder), AVL trees.",
+      notes: [
+        "A tree is a hierarchical data structure. A binary tree has at most 2 children per node.",
+        "BST property: left child < parent < right child. Search, insert, delete: O(h) where h is height.",
+        "Inorder traversal of a BST gives elements in sorted order.",
+        "Inorder: left-root-right. Preorder: root-left-right. Postorder: left-right-root.",
+        "AVL tree: self-balancing BST. Balance factor = |height(left) - height(right)| ≤ 1."
+      ],
+      important: [
+        "What is a binary search tree? Explain insertion and search operations.",
+        "Write algorithms for inorder, preorder, and postorder traversal.",
+        "What is an AVL tree? Explain the four rotation types.",
+        "What is the height of a balanced BST with n nodes?",
+        "What is the worst-case time complexity of BST operations? When does it occur?"
+      ],
+      practice: [
+        "Insert the values 50,30,70,20,40,60,80 into a BST and draw the tree.",
+        "Write code to find the height of a binary tree recursively.",
+        "Write code to find the lowest common ancestor of two nodes in a BST.",
+        "Implement level-order traversal of a binary tree using a queue."
+      ],
+      next: [
+        "How does deletion from a BST work when the node has two children?",
+        "What is a complete vs perfect vs full binary tree? Illustrate each.",
+        "Why do we need AVL trees if BST operations are O(log n) in the average case?"
+      ],
+      random: [
+        "What is the inorder traversal of BST: 50,30,70,20,40?",
+        "What is a leaf node in a tree?",
+        "What is the time complexity of finding the minimum in a BST?",
+        "What is a height-balanced tree?",
+        "What does the root of a tree represent?",
+        "How many maximum nodes are in a BST of height 3?",
+        "In which order does postorder traversal visit nodes?"
+      ]
+    },
+    {
+      title: "Graphs",
+      syllabus: "Graph representations, BFS, DFS, Dijkstra's shortest path, minimum spanning tree.",
+      notes: [
+        "A graph G = (V, E) with vertices V and edges E. Can be directed (digraph) or undirected.",
+        "Representations: Adjacency matrix (O(V²) space) and Adjacency list (O(V+E) space).",
+        "BFS uses a queue; explores level by level. DFS uses a stack (or recursion); explores depth-first.",
+        "Dijkstra's algorithm finds shortest paths from a source. Uses a priority queue. O((V+E) log V).",
+        "MST: Prim's and Kruskal's algorithms. Connects all vertices with minimum total edge weight."
+      ],
+      important: [
+        "What is the difference between directed and undirected graphs?",
+        "Explain BFS and DFS with examples and time complexities.",
+        "Explain Dijkstra's shortest path algorithm with an example.",
+        "What is a Minimum Spanning Tree? Explain Kruskal's algorithm.",
+        "What is a topological sort? On which type of graph can it be applied?"
+      ],
+      practice: [
+        "Perform BFS and DFS on a graph with 6 vertices starting from vertex 0.",
+        "Find the shortest path from vertex A to all others using Dijkstra's.",
+        "Find the MST of a weighted graph using Prim's algorithm.",
+        "Represent a graph with 5 nodes using adjacency matrix and adjacency list."
+      ],
+      next: [
+        "What is the difference between Prim's and Kruskal's algorithms? When would you choose each?",
+        "What is a strongly connected component? How does Tarjan's algorithm find them?",
+        "How does Bellman-Ford differ from Dijkstra, and when do you need it?"
+      ],
+      random: [
+        "What is the degree of a vertex in a graph?",
+        "What is a cycle in a graph?",
+        "What is the time complexity of BFS?",
+        "What data structure does DFS inherently use?",
+        "What is a connected graph?",
+        "What is an acyclic graph? What is it called when directed?",
+        "How do you detect a cycle in an undirected graph using BFS?"
+      ]
+    },
+    {
+      title: "Sorting & Searching Algorithms",
+      syllabus: "Bubble, selection, insertion, merge, quick, heap sort; linear and binary search; hashing.",
+      notes: [
+        "Bubble sort: O(n²) — repeatedly swaps adjacent elements if out of order.",
+        "Merge sort: O(n log n) — divide & conquer, stable sort. Requires O(n) extra space.",
+        "Quick sort: O(n log n) average, O(n²) worst — partitions around a pivot. In-place, not stable.",
+        "Heap sort: O(n log n) — builds a max-heap, then extracts max repeatedly.",
+        "Binary search: O(log n) — requires sorted array. Halves the search space each step."
+      ],
+      important: [
+        "Compare merge sort and quick sort in terms of time, space, and stability.",
+        "Explain heap sort with an example. What is a max-heap?",
+        "What is hashing? Explain collision and methods to handle it.",
+        "Write the binary search algorithm and state its time complexity.",
+        "What is a stable sorting algorithm? Give examples."
+      ],
+      practice: [
+        "Sort [64, 25, 12, 22, 11] using selection sort and trace each step.",
+        "Perform binary search for key=22 in [5,10,15,20,22,30,40].",
+        "Implement merge sort for an array of integers.",
+        "Write code for quick sort and show the partitioning step."
+      ],
+      next: [
+        "Why does quick sort perform poorly on an already-sorted array with naive pivot selection?",
+        "What is counting sort and when is it more efficient than comparison sorts?",
+        "Explain how a hash table achieves O(1) average time for insert and lookup."
+      ],
+      random: [
+        "What is the best-case time complexity of bubble sort?",
+        "Is quick sort in-place? Is merge sort in-place?",
+        "What is the time complexity of searching in a hash table?",
+        "What is a collision in hashing? Name two resolution techniques.",
+        "Why is merge sort preferred for linked lists over arrays?",
+        "What is the space complexity of merge sort?",
+        "What happens in quick sort when all elements are equal?"
+      ]
+    }
+  ],
+
+  /* ── Default fallback (used for all other subjects) ── */
+  "default": [
+    {
+      title: "Foundations & Core Concepts",
+      syllabus: "Introduction, key terminology, historical context, and core principles.",
+      notes: [
+        "This subject builds on foundational computing principles applicable across all domains.",
+        "Key terminology introduced in this unit will be referenced throughout the course.",
+        "Understanding theory provides the basis for all practical application.",
+        "Problem decomposition: breaking complex problems into smaller, manageable parts.",
+        "Documentation and code readability are critical professional practices."
+      ],
+      important: [
+        "Define the key terms introduced in this unit.",
+        "What are the core principles of this subject?",
+        "Why is this subject important in modern computing?",
+        "Describe the relationship between theory and practice in this field.",
+        "What are the major sub-areas of this subject?"
+      ],
+      practice: [
+        "Summarise the key concepts of this unit in your own words.",
+        "List 5 real-world applications of this subject.",
+        "Create a mind map connecting the core ideas of this unit.",
+        "Identify one open problem in this area and describe why it's unsolved."
+      ],
+      next: [
+        "How has this field evolved over the past decade? What drove those changes?",
+        "What are the ethical implications of advances in this domain?",
+        "How do the concepts in this unit connect to other CS subjects?"
+      ],
+      random: [
+        "What is the most fundamental concept in this subject?",
+        "Name one pioneer in this field and their contribution.",
+        "What industry uses this subject's principles most heavily?",
+        "What is a common misconception about this topic?",
+        "How would you explain this subject to a non-technical person?",
+        "What prerequisite knowledge is most helpful for this subject?",
+        "What is one unsolved research question in this area?"
+      ]
+    },
+    {
+      title: "Algorithms & Techniques",
+      syllabus: "Problem-solving strategies, algorithm design, complexity analysis, and standard techniques.",
+      notes: [
+        "An algorithm is a finite sequence of well-defined steps to solve a problem.",
+        "Time complexity measures how execution time grows with input size — expressed using Big-O notation.",
+        "Space complexity measures memory usage relative to input size.",
+        "Common complexities: O(1) constant, O(log n) logarithmic, O(n) linear, O(n²) quadratic.",
+        "Choosing the right algorithm is more impactful than hardware optimisation."
+      ],
+      important: [
+        "What is Big-O notation? Why is it used?",
+        "Differentiate between best-case, worst-case, and average-case complexity.",
+        "What is the difference between a greedy algorithm and dynamic programming?",
+        "Explain the divide and conquer paradigm with an example.",
+        "What is an NP-hard problem? Give an example."
+      ],
+      practice: [
+        "Determine the time complexity of a nested for-loop over n elements.",
+        "Write pseudocode for linear search and state its complexity.",
+        "Compare two algorithms for the same problem with different complexities.",
+        "Write an algorithm to check if a number is prime."
+      ],
+      next: [
+        "When is O(n log n) considered optimal for comparison-based sorting?",
+        "How does amortised analysis differ from worst-case analysis?",
+        "Design an algorithm that uses memoisation to optimise a recursive solution."
+      ],
+      random: [
+        "What is O(1) complexity? Give an example.",
+        "What is the difference between a recursive and iterative solution?",
+        "What does it mean for two algorithms to have the same asymptotic complexity?",
+        "What is a heuristic algorithm?",
+        "What is the P vs NP problem?",
+        "What is dynamic programming? When is it applicable?",
+        "Give an example of an O(n²) algorithm that is still practical."
+      ]
+    },
+    {
+      title: "Core Structures & Models",
+      syllabus: "Data models, system structures, formal methods, and design patterns.",
+      notes: [
+        "Data models abstract how data is organised, stored, and manipulated.",
+        "Design patterns provide reusable solutions to commonly occurring problems.",
+        "Formal methods use mathematical notation to specify and verify systems.",
+        "Abstraction: hiding complex implementation details behind a simple interface.",
+        "Separation of concerns: dividing a system into distinct features with minimal overlap."
+      ],
+      important: [
+        "What is abstraction and why is it central to computing?",
+        "What are design patterns? Name and explain any two.",
+        "What is the difference between a model and an implementation?",
+        "Explain the concept of modularity and its benefits.",
+        "What is the role of formal specification in software development?"
+      ],
+      practice: [
+        "Draw a diagram modelling a real-world system using concepts from this unit.",
+        "Identify a design pattern used in a well-known application.",
+        "Refactor a messy piece of pseudocode into a cleaner, modular version.",
+        "List the layers in a typical multi-tier system architecture."
+      ],
+      next: [
+        "How does microservices architecture differ from monolithic design?",
+        "What trade-offs arise when choosing between normalisation and denormalisation?",
+        "How would you design a system that is both scalable and consistent?"
+      ],
+      random: [
+        "What is encapsulation?",
+        "What is the Singleton design pattern?",
+        "What is the difference between an interface and an abstract class?",
+        "What does SOLID stand for in software design?",
+        "What is coupling and cohesion?",
+        "What is a layered architecture?",
+        "What is an API and why is it important?"
+      ]
+    },
+    {
+      title: "Advanced Topics & Applications",
+      syllabus: "Advanced techniques, case studies, performance tuning, and research directions.",
+      notes: [
+        "Advanced topics often combine multiple foundational concepts.",
+        "Performance tuning requires profiling to identify actual bottlenecks, not assumed ones.",
+        "Modern applications leverage distributed systems and parallel computing for scalability.",
+        "Research in this area is active — new methods regularly improve on existing solutions.",
+        "Case studies from industry provide insight into how theory is applied at scale."
+      ],
+      important: [
+        "What are the key challenges in scaling systems in this domain?",
+        "Explain one advanced technique used in this field with an example.",
+        "How does parallelism improve performance? What are its limits?",
+        "What are the trade-offs between accuracy and efficiency in this domain?",
+        "Describe a real-world application that uses concepts from this unit."
+      ],
+      practice: [
+        "Find a recent research paper on an advanced topic and summarise it.",
+        "Describe an optimisation technique applied to a problem from earlier units.",
+        "Identify a bottleneck in a hypothetical system and propose a solution.",
+        "Compare two advanced approaches and justify which is preferable."
+      ],
+      next: [
+        "How might quantum computing change problem-solving approaches in this field?",
+        "What are the privacy implications of large-scale systems in this domain?",
+        "How would you design a system that handles 10× more users without code changes?"
+      ],
+      random: [
+        "What is a bottleneck in system performance?",
+        "What does horizontal scaling mean?",
+        "How is this subject likely to change in the next 5 years?",
+        "What role does open-source software play in this domain?",
+        "Name a company known for advancing this field.",
+        "What is the difference between optimisation and approximation?",
+        "How does caching improve system performance?"
+      ]
+    },
+    {
+      title: "Revision & Exam Preparation",
+      syllabus: "Comprehensive review, solved examples, exam tips, and frequently asked questions.",
+      notes: [
+        "Use active recall: close your notes and write down everything you remember.",
+        "Spaced repetition: review material at increasing intervals for long-term retention.",
+        "Mind mapping connects ideas visually — great for understanding concept relationships.",
+        "In written exams, underline key verbs in questions (explain, compare, derive, implement).",
+        "For practical/code questions: write clean, commented pseudocode if unsure of exact syntax."
+      ],
+      important: [
+        "Summarise the entire syllabus in 10 bullet points.",
+        "What are the top 5 most frequently examined topics in this subject?",
+        "Write a model answer for a 10-mark question from this unit.",
+        "What are common mistakes students make in this subject's exam?",
+        "Compare and contrast the two most important concepts in this course."
+      ],
+      practice: [
+        "Create a one-page cheat sheet summarising all key concepts.",
+        "Solve the important questions from Units 1–4 in sequence.",
+        "Explain any three concepts using real-world analogies.",
+        "Predict 5 exam questions based on the syllabus and answer them."
+      ],
+      next: [
+        "How would you design a capstone project demonstrating mastery of this subject?",
+        "What research directions from this subject interest you most, and why?",
+        "How do the skills from this subject transfer to your future career?"
+      ],
+      random: [
+        "What is one thing about this subject that surprised you?",
+        "If this subject had a sequel, what would it cover?",
+        "What online resource would you recommend to a peer struggling with this subject?",
+        "What is a common interview question from this subject?",
+        "How has studying this subject changed how you think about computing?",
+        "What is the hardest problem you have solved in this subject?",
+        "If you were the professor, what would you add to the syllabus?"
+      ]
+    }
+  ]
+};
+
+/** Returns unit data for a subject, falling back to 'default'. */
+function getUnitData(subjectId) {
+  return UNIT_BANK[subjectId] || UNIT_BANK["default"];
+}
+
+
+/* ==============================================
+   6. SEARCH INDEX
+   Flat list of all subjects for the search bar.
+   ============================================= */
+const SEARCH_INDEX = [];
+DATA.semesters.forEach(sem => {
+  (DATA.subjects[sem.id] || []).forEach(sub => {
+    SEARCH_INDEX.push({ sem, sub });
+  });
+});
+
+
+/* ==============================================
+   7. RENDER — HOME PAGE
+   Populates the 8 semester cards.
+   ============================================= */
+function renderHome() {
+  const grid = document.getElementById('semesterGrid');
+  grid.innerHTML = DATA.semesters.map(sem => `
+    <div class="sem-card" onclick="showSemester(${sem.id})">
+      <span class="sem-icon">${sem.icon}</span>
+      <div class="sem-num">Semester ${sem.id}</div>
+      <div class="sem-title">${sem.label}</div>
+      <div class="sem-meta">${sem.tagline}</div>
+    </div>
+  `).join('');
+}
+
+
+/* ==============================================
+   8. RENDER — SEMESTER PAGE
+   ============================================= */
+function showSemester(semId) {
+  state.currentSem = semId;
+  const sem      = DATA.semesters.find(s => s.id === semId);
+  const subjects = DATA.subjects[semId] || [];
+
+  document.getElementById('sem-page-title').textContent = `${sem.icon} ${sem.label}`;
+  document.getElementById('sem-page-sub').textContent =
+    `${subjects.length} subjects · ${sem.tagline}`;
+
+  document.getElementById('subjectGrid').innerHTML = subjects.map(sub => `
+    <div class="subject-card" onclick="showSubject('${sub.id}')">
+      <div class="sub-icon-wrap" style="background:${sub.color}">${sub.icon}</div>
+      <div class="sub-info">
+        <div class="sub-name">${sub.name}</div>
+        <div class="sub-code">${sub.code}</div>
+      </div>
+      <div class="sub-arrow">›</div>
+    </div>
+  `).join('');
+
+  showPage('page-semester');
+  updateBreadcrumb([
+    { label: 'Home', action: 'goHome()' },
+    { label: sem.label, current: true }
+  ]);
+}
+
+
+/* ==============================================
+   9. RENDER — SUBJECT PAGE
+   Builds all three tab panels.
+   ============================================= */
+function showSubject(subId, semId) {
+  if (semId) state.currentSem = semId;   // allow direct call from search
+
+  const sem     = DATA.semesters.find(s => s.id === state.currentSem);
+  const subjects = DATA.subjects[state.currentSem] || [];
+  const subject  = subjects.find(s => s.id === subId);
+  if (!subject) return;
+  state.currentSubject = subId;
+
+  /* ── Header ── */
+  document.getElementById('subjectIconLg').textContent    = subject.icon;
+  document.getElementById('subjectPageTitle').textContent = subject.name;
+  document.getElementById('subjectPageDesc').textContent  = subject.desc;
+  document.getElementById('subjectBackBtn').onclick       = () => showSemester(state.currentSem);
+
+  const units = getUnitData(subId);
+
+  /* ── Syllabus ── */
+  document.getElementById('syllabusContent').innerHTML = units.map((u, i) => `
+    <div class="syllabus-row">
+      <span class="syl-unit-label">Unit ${i + 1}</span>
+      <span class="syl-topics">${u.title} — ${u.syllabus}</span>
+    </div>
+  `).join('');
+
+  /* ── Tab: Unit Notes (accordion) ── */
+  document.getElementById('unitsAccordion').innerHTML = units.map((unit, i) => `
+    <div class="acc-item" id="acc-${i}">
+      <div class="acc-header" onclick="toggleAccordion(${i})">
+        <div class="acc-title-wrap">
+          <span class="acc-unit-badge">Unit ${i + 1}</span>
+          <span class="acc-title">${unit.title}</span>
+        </div>
+        <span class="acc-chevron">▾</span>
+      </div>
+      <div class="acc-body" id="acc-body-${i}">
+        <div class="acc-body-inner">
+          ${renderUnitContent(unit, i)}
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  /* ── Tab: Handwritten Notes ── */
+  renderHandwrittenNotes(subId);
+
+  /* ── Tab: Previous Year Papers ── */
+  renderPyq(subId);
+
+  /* ── Always open the Units tab by default ── */
+  switchTab('units');
+
+  showPage('page-subject');
+  updateBreadcrumb([
+    { label: 'Home',      action: `goHome()` },
+    { label: sem.label,   action: `showSemester(${state.currentSem})` },
+    { label: subject.name, current: true }
+  ]);
+}
+
+
+/* ==============================================
+   10. RENDER — UNIT CONTENT (inside accordion)
+   ============================================= */
+function renderUnitContent(unit, idx) {
+  const notes     = unit.notes.map(n =>
+    `<div class="note-item"><div class="note-bullet"></div><div>${n}</div></div>`
+  ).join('');
+  const important = unit.important.map(q => `<div class="q-item">📌 ${q}</div>`).join('');
+  const practice  = unit.practice.map(q  => `<div class="q-item">✏️ ${q}</div>`).join('');
+  const next      = unit.next.map(q      => `<div class="q-item q-item-hard">🧩 ${q}</div>`).join('');
+
+  return `
+    <div class="unit-section">
+      <div class="unit-section-title">📝 Notes &amp; Explanation</div>
+      <div class="note-list">${notes}</div>
+    </div>
+    <div class="unit-section">
+      <div class="unit-section-title">⭐ Important Questions</div>
+      <div class="q-list">${important}</div>
+    </div>
+    <div class="unit-section">
+      <div class="unit-section-title">✏️ Practice Questions</div>
+      <div class="q-list">${practice}</div>
+    </div>
+    <div class="unit-section">
+      <div class="unit-section-title">🧩 Next Level Questions</div>
+      <div class="q-list">${next}</div>
+    </div>
+    <div class="unit-section">
+      <div class="unit-section-title">🎲 Random Question Generator</div>
+      <div class="rqg-box">
+        <div class="rqg-label">Click below for a random challenge</div>
+        <div class="rqg-question" id="rqg-${idx}">
+          Press the button to get a random question from this unit!
+        </div>
+        <button class="rqg-btn" onclick="genQuestion(${idx})">🎲 Generate New Question</button>
+      </div>
+    </div>
+  `;
+}
+
+
+/* ==============================================
+   11. RENDER — HANDWRITTEN NOTES TAB
+   ============================================= */
+function renderHandwrittenNotes(subId) {
+  const notes = getHwNotes(subId);
+  document.getElementById('hwGrid').innerHTML = notes.map((note, i) => `
+    <div class="hw-card">
+      <div class="hw-thumb">
+        <span class="hw-thumb-unit">${note.unit}</span>
+        <span class="hw-thumb-icon">📓</span>
+      </div>
+      <div class="hw-card-body">
+        <div class="hw-card-title">${note.title}</div>
+        <div class="hw-card-meta">${note.pages} &nbsp;·&nbsp; ${note.date}</div>
+        <div class="hw-card-actions">
+          <button class="hw-btn hw-btn-view" onclick="openLink('${note.viewUrl}', 'View Notes')">
+            👁 View
+          </button>
+          <button class="hw-btn hw-btn-dl" onclick="openLink('${note.dlUrl}', 'Download Notes')">
+            ⬇ Download
+          </button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+
+/* ==============================================
+   12. RENDER — PREVIOUS YEAR PAPERS TAB
+   ============================================= */
+function renderPyq(subId) {
+  const papers = getPyqPapers(subId);
+  state.currentPyqYear = 'all';
+
+  /* Collect unique years */
+  const years = ['all', ...new Set(papers.map(p => p.year))].sort((a,b) =>
+    a === 'all' ? -1 : b - a
+  );
+
+  /* Year filter chips */
+  document.getElementById('pyqFilters').innerHTML = years.map(y => `
+    <button class="pyq-chip ${y === 'all' ? 'active' : ''}"
+            data-year="${y}"
+            onclick="filterPyq('${y}')">
+      ${y === 'all' ? 'All Years' : y}
+    </button>
+  `).join('');
+
+  /* Paper cards */
+  document.getElementById('pyqGrid').innerHTML = papers.map(paper => {
+    const tagsHtml = paper.tags.map(t => {
+      const cls = t === 'Solved' ? 'solved' : t === 'Hard' ? 'hard' : '';
+      return `<span class="pyq-tag ${cls}">${t}</span>`;
+    }).join('');
+    return `
+      <div class="pyq-card" data-year="${paper.year}">
+        <div class="pyq-card-top">
+          <span class="pyq-year-badge">${paper.year}</span>
+          <div class="pyq-card-info">
+            <div class="pyq-card-title">${paper.title}</div>
+            <div class="pyq-card-meta">${paper.exam} &nbsp;·&nbsp; ${paper.months}</div>
+          </div>
+        </div>
+        ${tagsHtml ? `<div class="pyq-tags">${tagsHtml}</div>` : ''}
+        <div class="pyq-card-actions">
+          <button class="pyq-btn pyq-btn-view" onclick="openLink('${paper.viewUrl}', 'View Paper')">
+            👁 View Paper
+          </button>
+          <button class="pyq-btn pyq-btn-dl" onclick="openLink('${paper.dlUrl}', 'Download Paper')">
+            ⬇ Download
+          </button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+/** Filters PYQ cards by the selected year chip */
+function filterPyq(year) {
+  state.currentPyqYear = year;
+
+  /* Update active chip */
+  document.querySelectorAll('.pyq-chip').forEach(chip => {
+    chip.classList.toggle('active', chip.dataset.year === year);
+  });
+
+  /* Show/hide cards */
+  document.querySelectorAll('.pyq-card').forEach(card => {
+    const match = year === 'all' || card.dataset.year === year;
+    card.classList.toggle('hidden', !match);
+  });
+}
+
+
+/* ==============================================
+   13. TAB SWITCHING
+   ============================================= */
+function switchTab(tabName) {
+  /* Update tab buttons */
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.tab === tabName);
+  });
+  /* Update tab panels */
+  document.querySelectorAll('.tab-panel').forEach(panel => {
+    panel.classList.toggle('active', panel.id === `tab-${tabName}`);
+  });
+}
+
+
+/* ==============================================
+   14. ACCORDION TOGGLE (Unit Notes)
+   ============================================= */
+function toggleAccordion(i) {
+  const item   = document.getElementById(`acc-${i}`);
+  const body   = document.getElementById(`acc-body-${i}`);
+  const isOpen = item.classList.contains('open');
+
+  /* Close all panels */
+  document.querySelectorAll('.acc-item').forEach(el => {
+    el.classList.remove('open');
+    el.querySelector('.acc-body').style.maxHeight = '0';
+  });
+
+  /* Open clicked panel (if it was previously closed) */
+  if (!isOpen) {
+    item.classList.add('open');
+    body.style.maxHeight = body.scrollHeight + 'px';
+    setTimeout(() => item.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 200);
+  }
+}
+
+
+/* ==============================================
+   15. RANDOM QUESTION GENERATOR
+   ============================================= */
+const rqgLastIdx = {};   // prevents same question appearing twice in a row
+
+function genQuestion(unitIdx) {
+  const units = getUnitData(state.currentSubject);
+  const pool  = units[unitIdx]?.random || [];
+  if (!pool.length) return;
+
+  let idx;
+  do { idx = Math.floor(Math.random() * pool.length); }
+  while (pool.length > 1 && idx === rqgLastIdx[unitIdx]);
+  rqgLastIdx[unitIdx] = idx;
+
+  const el = document.getElementById(`rqg-${unitIdx}`);
+  el.style.opacity   = '0';
+  el.style.transform = 'translateY(4px)';
+  setTimeout(() => {
+    el.textContent     = pool[idx];
+    el.style.transition = 'opacity 0.3s, transform 0.3s';
+    el.style.opacity   = '1';
+    el.style.transform = 'translateY(0)';
+  }, 150);
+}
+
+
+/* ==============================================
+   16. LINK HELPER (View / Download buttons)
+   Replace '#' hrefs with real PDF paths or
+   Google Drive links when you add your files.
+   ============================================= */
+function openLink(url, label) {
+  if (!url || url === '#') {
+    alert(`📂 "${label}" — PDF not uploaded yet.\n\nTo add your file:\n1. Host the PDF on Google Drive or your server.\n2. Replace the '#' in the relevant HW_NOTES or PYQ_PAPERS entry in script.js with the direct link.`);
+    return;
+  }
+  window.open(url, '_blank', 'noopener');
+}
+
+
+/* ==============================================
+   17. PAGE NAVIGATION
+   ============================================= */
+function showPage(pageId) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(pageId).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function goHome() {
+  state.currentSem     = null;
+  state.currentSubject = null;
+  showPage('page-home');
+  document.getElementById('breadcrumbBar').style.display = 'none';
+}
+
+
+/* ==============================================
+   18. BREADCRUMB BUILDER
+   ============================================= */
+function updateBreadcrumb(crumbs) {
+  document.getElementById('breadcrumbBar').style.display = 'block';
+  document.getElementById('breadcrumbInner').innerHTML = crumbs.map((c, i) => {
+    if (c.current) {
+      return `<span class="bc-current">${c.label}</span>`;
+    }
+    return [
+      `<span class="bc-link" onclick="${c.action}">${c.label}</span>`,
+      i < crumbs.length - 1 ? `<span class="bc-sep">›</span>` : ''
+    ].join('');
+  }).join('<span class="bc-sep">›</span>');
+}
+
+
+/* ==============================================
+   19. SEARCH BAR
+   ============================================= */
+const searchInput    = document.getElementById('globalSearch');
+const searchDropdown = document.getElementById('searchDropdown');
+
+searchInput.addEventListener('input', function () {
+  const q = this.value.trim().toLowerCase();
+  if (!q) { searchDropdown.classList.remove('open'); return; }
+
+  const results = SEARCH_INDEX.filter(({ sub, sem }) =>
+    sub.name.toLowerCase().includes(q) ||
+    sub.code.toLowerCase().includes(q) ||
+    sem.label.toLowerCase().includes(q)
+  ).slice(0, 8);
+
+  searchDropdown.innerHTML = results.length
+    ? results.map(({ sub, sem }) => `
+        <div class="search-result-item" onclick="searchNavigate(${sem.id},'${sub.id}')">
+          <span>${sub.icon} ${sub.name}</span>
+          <span class="search-result-tag">Sem ${sem.id}</span>
+        </div>
+      `).join('')
+    : `<div class="search-result-item" style="color:var(--ink3)">No results found</div>`;
+
+  searchDropdown.classList.add('open');
+});
+
+/* Close dropdown when clicking outside */
+document.addEventListener('click', e => {
+  if (!e.target.closest('.search-wrap')) searchDropdown.classList.remove('open');
+});
+
+function searchNavigate(semId, subId) {
+  state.currentSem = semId;
+  searchDropdown.classList.remove('open');
+  searchInput.value = '';
+  showSubject(subId, semId);
+}
+
+
+/* ==============================================
+   20. INITIALISE
+   ============================================= */
+renderHome();
+</script>
+</body>
+</html>
